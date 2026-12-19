@@ -1,0 +1,88 @@
+import { claimName, GuestError } from '../api'
+import { firstTab, isGame, type App } from '../app'
+import { h, icon, tape } from '../dom'
+import * as icons from '../icons'
+import { header, infoCard } from './parts'
+
+/** Choisir son nom de scène (maquette Main.dc.html). */
+export function nameScreen(app: App) {
+  let picked: string | null = null
+  const grid = h('div', { class: 'names', role: 'radiogroup', 'aria-labelledby': 'names-title' })
+  const cta = h('button', { type: 'button', class: 'cta', disabled: true }, 'C’est moi, en piste !', icon(icons.arrow))
+
+  function card({ name, taken }: { name: string; taken: boolean }, i: number) {
+      const selected = picked === name
+      return h('button', {
+        type: 'button',
+        role: 'radio',
+        class: 'name-card',
+        style: `--tilt: ${i % 2 === 0 ? -1.4 : 1.2}deg`,
+        'aria-label': taken ? `${name}, déjà pris` : name,
+        'aria-checked': String(selected),
+        'aria-disabled': taken ? 'true' : null,
+        disabled: taken,
+        onclick: () => {
+          picked = name
+          render()
+          grid.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+        },
+      },
+      selected ? tape('tape-name') : null,
+      h('span', { class: 'name-label' }, name),
+      taken ? h('span', { class: 'taken' }, 'déjà pris') : null)
+  }
+
+  function render() {
+    if (isGame(app)) {
+      // Mode jeu : les prénoms rangés par équipe, chaque équipe à sa couleur.
+      const byName = new Map(app.party.names.map((entry) => [entry.name, entry]))
+      grid.className = 'teams'
+      grid.replaceChildren(...app.party.teams.map((team, t) =>
+        h('div', { class: 'team-group', style: `--team: ${team.color}` },
+          h('p', { class: 'team-title' }, h('span', { class: 'team-dot', 'aria-hidden': 'true' }), team.name),
+          h('div', { class: 'names' }, team.members.map((name, i) =>
+            card(byName.get(name) ?? { name, taken: false }, t * 3 + i))))))
+    } else {
+      grid.replaceChildren(...app.party.names.map(card))
+    }
+    if (app.party.names.length === 0) {
+      grid.replaceChildren(h('p', { class: 'lead' }, 'L’hôte n’a pas encore préparé de noms. Patiente un instant, puis recharge la page.'))
+    }
+    cta.disabled = picked === null
+  }
+
+  cta.addEventListener('click', async () => {
+    if (!picked) return
+    cta.disabled = true
+    try {
+      await claimName(app.code, picked)
+      await app.refresh()
+      app.go(firstTab(app))
+    } catch (error) {
+      app.toast(error instanceof GuestError ? error.message : 'Oups, réessaie.')
+      if (error instanceof GuestError && error.code === 'already_named') {
+        await app.refresh()
+        app.go(firstTab(app))
+        return
+      }
+      // Nom pris entre-temps : on relit la liste.
+      picked = null
+      await app.refresh().catch(() => {})
+      render()
+    }
+  })
+
+  render()
+  return h('main', { class: 'screen screen-name' },
+    header({ party: app.party.name }),
+    infoCard(),
+    h('div', { class: 'intro' },
+      h('h1', { id: 'names-title', class: 'title' }, isGame(app) ? 'Qui es-tu ?' : 'Choisis ton nom de scène'),
+      h('p', { class: 'lead' }, isGame(app)
+        ? 'Choisis ton prénom : tes photos et tes réponses rapportent des points à ton équipe.'
+        : 'Il signera chacun de tes envois. Premier arrivé, premier servi !'),
+    ),
+    grid,
+    h('div', { class: 'bottom' }, cta),
+  )
+}
