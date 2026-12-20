@@ -8,7 +8,8 @@ import { header, infoCard } from './parts'
 export function nameScreen(app: App) {
   let picked: string | null = null
   const grid = h('div', { class: 'names', role: 'radiogroup', 'aria-labelledby': 'names-title' })
-  const cta = h('button', { type: 'button', class: 'cta', disabled: true }, 'C’est moi, en piste !', icon(icons.arrow))
+  const cta = h('button', { type: 'button', class: 'cta', disabled: true },
+    isGame(app) ? 'C’est mon équipe !' : 'C’est moi, en piste !', icon(icons.arrow))
 
   function card({ name, taken }: { name: string; taken: boolean }, i: number) {
       const selected = picked === name
@@ -87,7 +88,7 @@ export function nameScreen(app: App) {
     header({ party: app.party.name }),
     infoCard(),
     h('div', { class: 'intro' },
-      h('h1', { id: 'names-title', class: 'title' }, isGame(app) ? 'Quelle est ton équipe ?' : 'Choisis ton nom de scène'),
+      h('h1', { id: 'names-title', class: 'title' }, isGame(app) ? 'Quelle est ton équipe\u00a0?' : 'Choisis ton nom de scène'),
       h('p', { class: 'lead' }, isGame(app)
         ? 'Tes photos et tes réponses rapportent des points à ton équipe.'
         : 'Il signera chacun de tes envois. Premier arrivé, premier servi !'),

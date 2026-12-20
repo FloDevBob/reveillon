@@ -39,7 +39,8 @@ export function composeScreen(app: App, initial: Tab) {
     type: 'button', class: 'tab', role: 'tab', id: `tab-${tab.id}`, 'aria-controls': `panel-${tab.id}`,
     onclick: () => select(i),
   }, icon(tab.svg), tab.label))
-  const nav = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Que veux-tu envoyer ?' },
+  const nav = h('div', { class: tabs.length > 3 ? 'tabs tabs-4' : 'tabs', role: 'tablist', 'aria-label': 'Que veux-tu envoyer ?',
+    style: `--count: ${tabs.length}` },
     h('span', { class: 'tab-pill', 'aria-hidden': 'true' }), buttons)
   // Flèches gauche / droite entre les onglets (motif « tablist »).
   nav.addEventListener('keydown', (event) => {
@@ -55,7 +56,7 @@ export function composeScreen(app: App, initial: Tab) {
     panel.el.setAttribute('role', 'tabpanel')
     panel.el.setAttribute('aria-labelledby', `tab-${tabs[i]!.id}`)
   })
-  const track = h('div', { class: 'track' }, panels.map((panel) => panel.el))
+  const track = h('div', { class: 'track', style: `--count: ${tabs.length}` }, panels.map((panel) => panel.el))
 
   // La piste prend la hauteur du panneau affiché : la page défile juste ce qu'il faut.
   const fitTrack = () => { track.style.height = `${panels[current]!.el.offsetHeight}px` }

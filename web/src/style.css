@@ -240,10 +240,10 @@ h1:focus { outline: none; }
 
 /* ---------------------------------------------------------------- onglets */
 
-.tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; background: rgba(30, 31, 36, .08); border-radius: 999px; --tab: 0; }
+.tabs { position: relative; display: grid; grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr)); gap: 6px; padding: 5px; background: rgba(30, 31, 36, .08); border-radius: 999px; --tab: 0; }
 /* Pastille lilas qui glisse sous l'onglet choisi (un peu de rebond). */
 .tab-pill {
-  position: absolute; top: 5px; left: 5px; height: 44px; width: calc((100% - 22px) / 3);
+  position: absolute; top: 5px; left: 5px; height: 44px; width: calc((100% - 10px - (var(--count, 3) - 1) * 6px) / var(--count, 3));
   border-radius: 999px; background: var(--lilac); box-shadow: inset 0 0 0 2px var(--ink);
   transform: translateX(calc(var(--tab) * (100% + 6px)));
   transition: transform .4s cubic-bezier(.3, 1.3, .5, 1);
@@ -508,13 +508,13 @@ h1:focus { outline: none; }
 .screen-compose { padding-bottom: 0; }
 .viewport { margin: 0 -22px; overflow-x: clip; }
 .track {
-  display: flex; align-items: flex-start; width: 300%; --tab: 0;
+  display: flex; align-items: flex-start; width: calc(var(--count, 3) * 100%); --tab: 0;
   overflow-y: clip;
-  transform: translateX(calc(var(--tab) * -100% / 3));
+  transform: translateX(calc(var(--tab) * -100% / var(--count, 3)));
   transition: transform .45s cubic-bezier(.25, .9, .3, 1), height .45s cubic-bezier(.25, .9, .3, 1);
 }
 .panel {
-  width: calc(100% / 3); box-sizing: border-box; flex: none;
+  width: calc(100% / var(--count, 3)); box-sizing: border-box; flex: none;
   padding: 16px 22px calc(124px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px;
 }
 /* Bouton toujours visible, collé au bas de l'écran (au-dessus de la barre de Safari quand elle est là). */
@@ -608,3 +608,7 @@ h1:focus { outline: none; }
 .team-card-name { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; }
 .team-card .team-dot { width: 20px; height: 20px; }
 .team-card-members { font-family: var(--hand); font-size: 22px; color: var(--ink); }
+
+/* Mode jeu : quatre onglets sur la largeur d'un téléphone (icônes masquées, texte un peu plus petit). */
+.tabs-4 .tab { font-size: 14px; padding: 0 2px; }
+.tabs-4 .tab svg { display: none; }
