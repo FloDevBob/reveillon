@@ -1,4 +1,4 @@
-import { claimName, GuestError } from '../api'
+import { claimName, claimTeam, GuestError } from '../api'
 import { firstTab, isGame, type App } from '../app'
 import { h, icon, tape } from '../dom'
 import * as icons from '../icons'
@@ -34,14 +34,23 @@ export function nameScreen(app: App) {
 
   function render() {
     if (isGame(app)) {
-      // Mode jeu : les prénoms rangés par équipe, chaque équipe à sa couleur.
-      const byName = new Map(app.party.names.map((entry) => [entry.name, entry]))
+      // Mode jeu : on choisit son équipe (plusieurs téléphones par équipe), pas son prénom.
       grid.className = 'teams'
-      grid.replaceChildren(...app.party.teams.map((team, t) =>
-        h('div', { class: 'team-group', style: `--team: ${team.color}` },
-          h('p', { class: 'team-title' }, h('span', { class: 'team-dot', 'aria-hidden': 'true' }), team.name),
-          h('div', { class: 'names' }, team.members.map((name, i) =>
-            card(byName.get(name) ?? { name, taken: false }, t * 3 + i))))))
+      grid.replaceChildren(...app.party.teams.map((team, t) => {
+        const selected = picked === team.name
+        return h('button', {
+          type: 'button', role: 'radio', class: 'team-card', style: `--team: ${team.color}; --tilt: ${[-1.2, 0.9, -0.6][t % 3]}deg`,
+          'aria-checked': String(selected),
+          onclick: () => {
+            picked = team.name
+            render()
+            grid.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+          },
+        },
+        selected ? tape('tape-name') : null,
+        h('span', { class: 'team-card-name' }, h('span', { class: 'team-dot', 'aria-hidden': 'true' }), team.name),
+        h('span', { class: 'team-card-members' }, team.members.join(' · ')))
+      }))
     } else {
       grid.replaceChildren(...app.party.names.map(card))
     }
@@ -55,7 +64,8 @@ export function nameScreen(app: App) {
     if (!picked) return
     cta.disabled = true
     try {
-      await claimName(app.code, picked)
+      if (isGame(app)) await claimTeam(app.code, picked)
+      else await claimName(app.code, picked)
       await app.refresh()
       app.go(firstTab(app))
     } catch (error) {
@@ -77,9 +87,9 @@ export function nameScreen(app: App) {
     header({ party: app.party.name }),
     infoCard(),
     h('div', { class: 'intro' },
-      h('h1', { id: 'names-title', class: 'title' }, isGame(app) ? 'Qui es-tu ?' : 'Choisis ton nom de scène'),
+      h('h1', { id: 'names-title', class: 'title' }, isGame(app) ? 'Quelle est ton équipe ?' : 'Choisis ton nom de scène'),
       h('p', { class: 'lead' }, isGame(app)
-        ? 'Choisis ton prénom : tes photos et tes réponses rapportent des points à ton équipe.'
+        ? 'Tes photos et tes réponses rapportent des points à ton équipe.'
         : 'Il signera chacun de tes envois. Premier arrivé, premier servi !'),
     ),
     grid,

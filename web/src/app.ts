@@ -50,9 +50,9 @@ export function firstTab(app: App): Tab {
   return isGame(app) ? 'answer' : 'text'
 }
 
-/** L'équipe d'un prénom, en mode jeu. */
+/** L'équipe de l'invité, en mode jeu (son nom est celui de l'équipe choisie). */
 export function teamOf(app: App, name: string | null) {
-  return (app.party.teams ?? []).find((team) => name !== null && team.members.includes(name))
+  return (app.party.teams ?? []).find((team) => name !== null && (team.name === name || team.members.includes(name)))
 }
 
 /** Secondes avant le prochain envoi (0 si c'est possible tout de suite). */

@@ -132,6 +132,10 @@ export async function submitPhoto(code: string, partyId: string, photo: Blob, la
 }
 
 /** Sticker choisi dans la liste (stickers.ts), avec un petit mot facultatif. */
+/** Mode jeu : rejoindre une équipe (plusieurs invités par équipe ; on peut en changer). */
+export const claimTeam = (code: string, team: string) =>
+  rpc<{ name: string }>('claim_team', { p_code: code, p_team: team })
+
 /** Mode jeu : réponse à une énigme, imprimée avec le nom de l'équipe. */
 export const submitAnswer = (code: string, text: string) =>
   rpc<Sent>('submit', { p_code: code, p_payload: { kind: 'answer', text } })
