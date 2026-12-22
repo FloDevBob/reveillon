@@ -27,7 +27,7 @@ export function answerPanel(app: App, changed: () => void): Panel {
     h('div', { class: 'answer-card' },
       h('p', { class: 'answer-kicker' }, 'Rébus et devinettes'),
       h('p', { class: 'answer-title' }, 'L’énigme est sur le ruban.'),
-      h('p', { class: 'lead' }, 'Une seule réponse compte : la première bonne arrivée gagne des points pour l’équipe.')),
+      h('p', { class: 'lead' }, '3 essais par équipe et par énigme : réfléchissez ensemble avant d’envoyer. La première équipe à trouver gagne le plus de points.')),
     h('label', { for: 'reponse', class: 'field' },
       h('span', { class: 'field-head' }, h('span', { class: 'field-label' }, 'Votre réponse')), textarea),
     team
