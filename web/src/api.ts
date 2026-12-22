@@ -1,4 +1,5 @@
 import { createClient, type PostgrestError } from '@supabase/supabase-js'
+import { isFamily } from './mode'
 
 // Accès à Supabase pour les invités : une session anonyme (gardée par le navigateur),
 // puis uniquement les trois fonctions RPC (voir supabase/migrations/…_guest_rpc.sql).
@@ -8,7 +9,8 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 if (!url || !key) throw new Error('VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY manquent (voir web/.env.example).')
 
 const supabase = createClient(url, key, {
-  auth: { persistSession: true, autoRefreshToken: true, storageKey: 'la-bobine-session' },
+  // La version famille a sa propre session : un téléphone déjà inscrit dans une équipe y prend un pseudo sans perdre son équipe.
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: isFamily ? 'la-bobine-session-famille' : 'la-bobine-session' },
 })
 
 export type Font = 'hand' | 'sans' | 'type'
@@ -69,7 +71,7 @@ const messages: Record<string, string> = {
   name_unknown: 'Ce nom ne fait pas partie de la liste.',
   name_taken: 'Trop tard, quelqu’un vient de prendre ce nom ! Choisis-en un autre.',
   already_named: 'Tu as déjà un nom pour cette soirée.',
-  no_name: 'Choisis d’abord ton nom de scène.',
+  no_name: 'Choisis d’abord ton nom.',
   too_soon: 'Doucement ! Attends un peu avant le prochain envoi.',
   invalid_payload: 'Cet envoi n’a pas pu être accepté.',
   offline: 'Pas de réseau pour l’instant. Vérifie ta connexion et réessaie.',

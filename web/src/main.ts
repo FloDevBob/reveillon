@@ -8,6 +8,7 @@ import './style.css'
 
 import { ensureSession, GuestError, joinParty } from './api'
 import { firstTab, type App, type Screen } from './app'
+import { isFamily } from './mode'
 import { h } from './dom'
 import { codeScreen } from './screens/code'
 import { composeScreen } from './screens/compose'
@@ -18,7 +19,7 @@ import { sentScreen } from './screens/sent'
 const root = document.getElementById('app')!
 // Chaque écran commence en haut, même après un rechargement.
 history.scrollRestoration = 'manual'
-const CODE_KEY = 'la-bobine-code'
+const CODE_KEY = isFamily ? 'la-bobine-code-famille' : 'la-bobine-code'
 
 let app: App | null = null
 /** Nettoyage de l'écran courant (minuteurs…). */
@@ -111,7 +112,7 @@ async function start(rawCode: string) {
     }
     document.title = `${party.name} · La Bobine`
     if (party.status === 'closed') go('closed')
-    else go(party.my_name ? firstTab(app) : 'name')
+    else go(party.my_name ? firstTab : 'name')
   } catch (error) {
     const guest = error instanceof GuestError ? error : null
     if (guest?.code === 'offline') {

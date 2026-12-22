@@ -8,14 +8,14 @@ import { stickerPanel } from './sticker'
 import { textPanel } from './text'
 
 const allTabs: { id: Tab; label: string; svg: string }[] = [
-  { id: 'answer', label: 'Réponse', svg: icons.answer },
   { id: 'text', label: 'Écrire', svg: icons.pen },
   { id: 'photo', label: 'Photo', svg: icons.camera },
   { id: 'sticker', label: 'Sticker', svg: icons.smile },
+  { id: 'answer', label: 'Réponse', svg: icons.answer },
 ]
 
 /**
- * Écran d'envoi : trois onglets dans un seul écran. La pastille glisse d'un onglet à l'autre
+ * Écran d'envoi : les onglets dans un seul écran. La pastille glisse d'un onglet à l'autre
  * et les panneaux défilent de côté ; chaque panneau défile en hauteur sous le bouton
  * « Hop, dans la bobine ! », toujours visible en bas.
  */

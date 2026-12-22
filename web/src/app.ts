@@ -1,4 +1,5 @@
 import type { Layout, Party, TextStyle } from './api'
+import { isFamily } from './mode'
 
 /** Onglets de l'écran d'envoi. */
 export type Tab = 'answer' | 'text' | 'photo' | 'sticker'
@@ -40,15 +41,19 @@ export interface App {
   refresh(): Promise<void>
 }
 
-/** Mode jeu : la soirée a des équipes. */
+/** Mode jeu : la soirée a des équipes, et on joue sur place. */
 export function isGame(app: App): boolean {
-  return (app.party.teams ?? []).length > 0
+  return !isFamily && (app.party.teams ?? []).length > 0
 }
 
-/** Premier onglet : « Réponse » en mode jeu, sinon « Écrire ». */
-export function firstTab(app: App): Tab {
-  return isGame(app) ? 'answer' : 'text'
+/** Les noms à choisir : en version famille, les pseudos, sans les prénoms des joueurs. */
+export function namesToPick(app: App) {
+  const players = new Set((app.party.teams ?? []).flatMap((team) => team.members))
+  return app.party.names.filter(({ name }) => !players.has(name))
 }
+
+/** Premier onglet : toujours « Écrire » (« Réponse » ne sert que pendant les rébus, elle est en dernier). */
+export const firstTab: Tab = 'text'
 
 /** L'équipe de l'invité, en mode jeu (son nom est celui de l'équipe choisie). */
 export function teamOf(app: App, name: string | null) {

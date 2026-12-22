@@ -1,7 +1,8 @@
 import { claimName, claimTeam, GuestError } from '../api'
-import { firstTab, isGame, type App } from '../app'
+import { firstTab, isGame, namesToPick, type App } from '../app'
 import { h, icon, tape } from '../dom'
 import * as icons from '../icons'
+import { isFamily } from '../mode'
 import { header, infoCard } from './parts'
 
 /** Choisir son nom de scène (maquette Main.dc.html). */
@@ -9,7 +10,7 @@ export function nameScreen(app: App) {
   let picked: string | null = null
   const grid = h('div', { class: 'names', role: 'radiogroup', 'aria-labelledby': 'names-title' })
   const cta = h('button', { type: 'button', class: 'cta', disabled: true },
-    isGame(app) ? 'C’est mon équipe !' : 'C’est moi, en piste !', icon(icons.arrow))
+    isGame(app) ? 'C’est mon équipe !' : isFamily ? 'J’assume ce pseudo' : 'C’est moi, en piste !', icon(icons.arrow))
 
   function card({ name, taken }: { name: string; taken: boolean }, i: number) {
       const selected = picked === name
@@ -53,9 +54,9 @@ export function nameScreen(app: App) {
         h('span', { class: 'team-card-members' }, team.members.join(' · ')))
       }))
     } else {
-      grid.replaceChildren(...app.party.names.map(card))
+      grid.replaceChildren(...namesToPick(app).map(card))
     }
-    if (app.party.names.length === 0) {
+    if (!isGame(app) && namesToPick(app).length === 0) {
       grid.replaceChildren(h('p', { class: 'lead' }, 'L’hôte n’a pas encore préparé de noms. Patiente un instant, puis recharge la page.'))
     }
     cta.disabled = picked === null
@@ -68,12 +69,12 @@ export function nameScreen(app: App) {
       if (isGame(app)) await claimTeam(app.code, picked)
       else await claimName(app.code, picked)
       await app.refresh()
-      app.go(firstTab(app))
+      app.go(firstTab)
     } catch (error) {
       app.toast(error instanceof GuestError ? error.message : 'Oups, réessaie.')
       if (error instanceof GuestError && error.code === 'already_named') {
         await app.refresh()
-        app.go(firstTab(app))
+        app.go(firstTab)
         return
       }
       // Nom pris entre-temps : on relit la liste.
@@ -88,10 +89,12 @@ export function nameScreen(app: App) {
     header({ party: app.party.name }),
     infoCard(),
     h('div', { class: 'intro' },
-      h('h1', { id: 'names-title', class: 'title' }, isGame(app) ? 'Quelle est ton équipe\u00a0?' : 'Choisis ton nom de scène'),
+      h('h1', { id: 'names-title', class: 'title' }, isGame(app) ? 'Quelle est ton équipe\u00a0?' : isFamily ? 'Choisis ton pseudo' : 'Choisis ton nom de scène'),
       h('p', { class: 'lead' }, isGame(app)
         ? 'Tes photos et tes réponses rapportent des points à ton équipe.'
-        : 'Il signera chacun de tes envois. Premier arrivé, premier servi !'),
+        : isFamily
+          ? 'Il signera tes envois. À nous de deviner qui se cache derrière. Premier arrivé, premier servi !'
+          : 'Il signera chacun de tes envois. Premier arrivé, premier servi !'),
     ),
     grid,
     h('div', { class: 'bottom' }, cta),

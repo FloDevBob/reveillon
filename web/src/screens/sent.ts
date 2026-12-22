@@ -1,6 +1,7 @@
 import { secondsToWait, type App, type LastSent } from '../app'
 import { clock, h, icon, reducedMotion, spaced } from '../dom'
 import * as icons from '../icons'
+import { isFamily } from '../mode'
 import { stickerById } from '../stickers'
 import { header } from './parts'
 import { words } from './text'
@@ -59,7 +60,9 @@ export function sentScreen(app: App) {
     printer,
     h('div', { class: 'sent-text' },
       h('h1', { class: 'sent-title' }, 'Ça déroule !'),
-      h('p', { class: 'lead' }, sent?.kind === 'photo'
+      h('p', { class: 'lead' }, isFamily
+        ? `Ton ${sent?.kind === 'photo' ? 'chef-d’œuvre' : sent?.kind === 'sticker' ? 'sticker' : 'message'} va sortir à notre table. On te lira à voix haute, avec le ton.`
+        : sent?.kind === 'photo'
         ? 'Ta photo sort de la bobine dans un instant. File voir l’imprimante !'
         : sent?.kind === 'sticker'
           ? 'Ton sticker sort de la bobine en ce moment. File voir l’imprimante !'

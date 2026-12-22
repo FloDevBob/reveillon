@@ -2,6 +2,7 @@ import { GuestError } from '../api'
 import { secondsToWait, type App } from '../app'
 import { h, icon, tape } from '../dom'
 import * as icons from '../icons'
+import { isFamily } from '../mode'
 
 /** En-tête : logo, puis l'étiquette de la soirée (accueil) ou le nom de l'invité. */
 export function header(tag: { party: string } | { guest: string }): HTMLElement {
@@ -15,7 +16,9 @@ export function infoCard(): HTMLElement {
   return h('section', { class: 'info-card', 'aria-labelledby': 'info-title' },
     tape('tape-info'),
     h('h2', { id: 'info-title', class: 'marker' }, 'C’est quoi, La Bobine ?'),
-    h('p', {}, 'Une petite imprimante tourne dans la soirée : tes mots et tes photos sortent sur un long ruban de papier. À la fin, on déroule tout et on relit la soirée !'),
+    h('p', {}, isFamily
+      ? 'Une petite imprimante à tickets trône à notre table. Vous fêtez Noël de votre côté ? Incruste-toi quand même : tes mots, tes photos et tes stickers sortent en direct sur le ruban.'
+      : 'Une petite imprimante tourne dans la soirée : tes mots et tes photos sortent sur un long ruban de papier. À la fin, on déroule tout et on relit la soirée !'),
   )
 }
 
